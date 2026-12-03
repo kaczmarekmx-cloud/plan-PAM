@@ -1,11 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#0e6656"/>
-  <!-- tydzień: trzy kolumny bloków zajęć w bezpiecznej strefie (maskable: środek 80%) -->
-  <g transform="translate(116 120)">
-    <rect x="0" y="0" width="80" height="150" rx="14" fill="#ffffff"/>
-    <rect x="0" y="166" width="80" height="106" rx="14" fill="#9fe0cd"/>
-    <rect x="100" y="56" width="80" height="216" rx="14" fill="#ffffff"/>
-    <rect x="200" y="0" width="80" height="90" rx="14" fill="#9fe0cd"/>
-    <rect x="200" y="106" width="80" height="166" rx="14" fill="#ffffff"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef1f6"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d95f5"/>
+      <stop offset="1" stop-color="#0071e3"/>
+    </linearGradient>
+    <filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="shadow" x="-30%" y="-60%" width="160%" height="220%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#1d2a40" flood-opacity="0.16"/></filter>
+    <clipPath id="barClip"><rect x="88" y="214" width="336" height="92" rx="46"/></clipPath>
+    <g id="blocks">
+      <rect x="116" y="96" width="80" height="170" rx="20" fill="#a98be8"/>
+      <rect x="116" y="282" width="80" height="134" rx="20" fill="#7fb5f7"/>
+      <rect x="216" y="150" width="80" height="266" rx="20" fill="#6fd09d"/>
+      <rect x="316" y="96" width="80" height="110" rx="20" fill="#f59ab8"/>
+      <rect x="316" y="222" width="80" height="194" rx="20" fill="#a98be8"/>
+    </g>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <use href="#blocks"/>
+  <!-- tafla szkła: rozmyta kopia bloków pod półprzezroczystą bielą -->
+  <g filter="url(#shadow)">
+    <rect x="88" y="214" width="336" height="92" rx="46" fill="#ffffff" fill-opacity="0.01"/>
   </g>
+  <g clip-path="url(#barClip)">
+    <rect x="88" y="214" width="336" height="92" fill="#ffffff"/>
+    <use href="#blocks" filter="url(#blur)" opacity="0.9"/>
+    <rect x="88" y="214" width="336" height="92" fill="url(#glass)"/>
+  </g>
+  <rect x="89.5" y="215.5" width="333" height="89" rx="44.5" fill="none" stroke="url(#rim)" stroke-width="3"/>
+  <circle cx="378" cy="260" r="28" fill="url(#blue)"/>
+  <rect x="128" y="250" width="150" height="20" rx="10" fill="#1d1d1f" fill-opacity="0.82"/>
 </svg>
