@@ -1,5 +1,5 @@
 // Plan Zajęć — service worker: praca offline i powiadomienia o zmianach.
-const VERSION = 'plan-v1';
+const VERSION = 'plan-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(key, copy)); }
       return res;
-    }).catch(() => caches.match(key).then((r) => r || caches.match('./index.html'))));
+    }).catch(() => caches.match(key).then((r) => r || (isPlan ? Response.error() : caches.match('./index.html')))));
     return;
   }
   if (url.origin === location.origin) e.respondWith(caches.match(req).then((r) => r || fetch(req)));
