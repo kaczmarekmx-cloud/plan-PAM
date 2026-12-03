@@ -1,5 +1,5 @@
 // Plan Zajęć — service worker: praca offline i powiadomienia o zmianach.
-const VERSION = 'plan-v3';
+const VERSION = 'plan-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -9,18 +9,29 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-// Strona i dane planu: najpierw sieć, bez sieci ostatnia zapisana wersja. Ikony itp.: z pamięci.
+// Strona: od razu z pamięci (szybki start), a w tle pobieramy nową wersję na następne uruchomienie.
+// Dane planu: najpierw sieć, bez sieci ostatnia zapisana kopia. Ikony itp.: z pamięci.
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (req.mode === 'navigate') {
+    const key = './index.html';
+    const fresh = fetch(req).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(key, copy)); }
+      return res;
+    });
+    e.waitUntil(fresh.catch(() => {}));
+    e.respondWith(caches.match(key).then((hit) => hit || fresh).catch(() => fresh));
+    return;
+  }
   const isPlan = url.pathname.endsWith('/api/plan') || url.pathname.endsWith('/data.json');
-  if (req.mode === 'navigate' || isPlan) {
-    const key = isPlan ? new Request(url.origin + url.pathname) : req;
+  if (isPlan) {
+    const key = new Request(url.origin + url.pathname);
     e.respondWith(fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(key, copy)); }
       return res;
-    }).catch(() => caches.match(key).then((r) => r || (isPlan ? Response.error() : caches.match('./index.html')))));
+    }).catch(() => caches.match(key).then((r) => r || Response.error())));
     return;
   }
   if (url.origin === location.origin) e.respondWith(caches.match(req).then((r) => r || fetch(req)));

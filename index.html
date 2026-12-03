@@ -748,11 +748,26 @@ document.addEventListener('keydown', (ev) => {
 const API = (new URLSearchParams(location.search).get('api') || window.PLAN_API || '').replace(/\/$/, '');
 state.changes = [];
 
+// Plan pokazujemy od razu z ostatniej zapisanej kopii, a w tle pobieramy świeży.
+let shown = false, lastKey = '';
 async function load(first) {
   try {
-    const r = await fetch(API ? API + '/api/plan' : 'data.json?t=' + Date.now(), { cache: 'no-store' });
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 12000);
+    const r = await fetch(API ? API + '/api/plan' : 'data.json?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+    clearTimeout(timer);
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
+    store.set('pz-plan', JSON.stringify(d));
+    apply(d, !shown);
+  } catch (e) {
+    if (!shown) $('view').innerHTML = '<div class="status"><strong>Nie udało się pobrać planu</strong>Sprawdź połączenie i odśwież stronę.<button class="pz-btn" onclick="location.reload()">Odśwież</button></div>';
+  }
+}
+function apply(d, first) {
+  {
+    const key = JSON.stringify([d.rows, d.notice, d.changes]);
+    const same = shown && key === lastKey;
+    lastKey = key; shown = true;
     state.events = (d.rows || []).map(parseRow).filter(Boolean);
     state.notice = Array.isArray(d.notice) ? d.notice : [];
     state.changes = Array.isArray(d.changes) ? d.changes : [];
@@ -772,13 +787,11 @@ async function load(first) {
       const qp = new URLSearchParams(location.search).get('grupa');
       state.group = (qp || store.get('pz-group') || '').toLowerCase();
     }
-    renderGroups(); renderNotice(); render();
+    if (!same) { renderGroups(); renderNotice(); render(); }
     if (first) {
       const t = document.getElementById('agendaToday'); if (t && window.innerWidth < 640) t.scrollIntoView({ block: 'start' });
       if (location.hash === '#zmiany') openChanges();
     }
-  } catch (e) {
-    if (first) $('view').innerHTML = '<div class="status"><strong>Nie udało się pobrać planu</strong>Sprawdź połączenie i odśwież stronę.<button class="pz-btn" onclick="location.reload()">Odśwież</button></div>';
   }
 }
 // ── historia zmian ────────────────────────────────────────
@@ -936,6 +949,7 @@ function renderNotif(msg) {
 }
 $('notifBtn').onclick = () => { renderNotif(); $('notifDlg').showModal(); };
 
+try { const c = store.get('pz-plan'); if (c) apply(JSON.parse(c), true); } catch (e) { shown = false; }
 load(true);
 setInterval(() => { if (!document.querySelector('dialog[open]')) load(false); }, 5 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(false); });
