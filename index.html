@@ -753,7 +753,7 @@ let shown = false, lastKey = '';
 async function load(first) {
   try {
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 12000);
-    const r = await fetch(API ? API + '/api/plan' : 'data.json?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+    const r = await fetch((API ? API + '/api/plan' : 'data.json') + '?t=' + Date.now(), { signal: ctl.signal });
     clearTimeout(timer);
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
