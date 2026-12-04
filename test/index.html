@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan zajęć — TEST</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plan TEST">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+  // ▼ KONFIGURACJA: adres serwera (Cloudflare Worker), np. 'https://plan-zajec.twoja-nazwa.workers.dev'.
+  //   Pusty = aplikacja czyta data.json z repozytorium i nie obsługuje powiadomień.
+  window.PLAN_API = 'https://plan-zajec-pam-test.kaczmarekmx.workers.dev';
+  window.PLAN_NS = 'test:'; // osobna pamięć — nie miesza się z główną aplikacją
+</script>
+<meta name="theme-color" content="#ffffff">
+<style>
+/* ── Plan Zajęć design system: tokens ── */
+/* Plan Zajecia Glass - generated from tokens.json */
+:root{color-scheme:light;--surface:#ffffff;--surface-grouped:#f5f5f7;--surface-raised:#ffffff;--glass-fill:rgba(255,255,255,0.62);--glass-fill-strong:rgba(255,255,255,0.84);--glass-rim:rgba(255,255,255,0.95);--glass-edge:rgba(0,0,0,0.07);--glass-tint:rgba(255,255,255,0.35);--wash-blue:rgba(0,113,227,0.10);--wash-violet:rgba(175,82,222,0.08);--wash-amber:rgba(255,159,10,0.06);--line:rgba(60,60,67,0.13);--line-strong:#8e8e93;--ink:#1d1d1f;--ink-muted:#6e6e73;--on-ink:#ffffff;--accent:#0071e3;--accent-ink:#0066cc;--accent-soft:#eef4fd;--on-accent:#ffffff;--focus:#0071e3;--lecture-bg:#e5f0ff;--lecture-edge:#0a63c9;--lecture-ink:#0b3a75;--online-bg:#e3f6ec;--online-edge:#157a3f;--online-ink:#0d4a28;--simulation-bg:#f0e8fb;--simulation-edge:#7a3fc4;--simulation-ink:#44207a;--seminar-bg:#fde8ef;--seminar-edge:#c2255c;--seminar-ink:#74102f;--exercise-bg:#fff0e0;--exercise-edge:#a34d00;--exercise-ink:#6a3000;--cancelled-bg:#ffe9e7;--cancelled-ink:#b3261e;--moved-bg:#fff6d9;--moved-ink:#7a5300;--moved-edge:#c48a00;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--hour-height:52px;--time-gutter:52px;--day-min-width:128px;--control-height:36px;--glass-blur:22px;--radius-sm:6px;--radius-md:10px;--radius-lg:18px;--radius-xl:28px;--radius-pill:999px;--shadow-glass:0 0 0 0.5px rgba(0,0,0,0.07), 0 8px 28px rgba(0,0,0,0.08);--shadow-card:0 0 0 0.5px rgba(0,0,0,0.05), 0 2px 6px rgba(0,0,0,0.03), 0 12px 32px rgba(0,0,0,0.05);--shadow-float:0 0 0 0.5px rgba(0,0,0,0.08), 0 24px 64px rgba(0,0,0,0.18);--shadow-rim:inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(0,0,0,0.03);--font-sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;--font-display:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;}
+
+/* ── Plan Zajęć design system: komponenty ── */
+/* Plan Zajęć — Glass: komponenty (CSS, prefiks pz-). Ładowany po tokens.css. */
+body { margin: 0; font-family: var(--font-sans); background: var(--surface); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.pz-demo { padding: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.pz-demo-col { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.pz-tnum { font-variant-numeric: tabular-nums; }
+.pz-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Ambient: białe tło z miękkimi plamami koloru, które szkło rozmywa ── */
+.pz-ambient {
+  background:
+    radial-gradient(60% 50% at 0% 0%, var(--wash-blue), transparent 70%),
+    radial-gradient(50% 45% at 100% 5%, var(--wash-violet), transparent 70%),
+    radial-gradient(60% 40% at 50% 100%, var(--wash-amber), transparent 70%),
+    var(--surface);
+  background-attachment: fixed;
+}
+
+/* ── Glass: tworzywo pasków, przycisków i arkuszy ───── */
+.pz-glass {
+  background: linear-gradient(180deg, var(--glass-tint), transparent 60%), var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--shadow-rim), var(--shadow-glass);
+}
+.pz-glass-strong {
+  background: linear-gradient(180deg, var(--glass-tint), transparent 50%), var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.6)) saturate(180%);
+  backdrop-filter: blur(calc(var(--glass-blur) * 1.6)) saturate(180%);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--shadow-rim), var(--shadow-float);
+}
+
+/* Focus — wspólny dla wszystkich kontrolek */
+.pz-btn:focus-visible, .pz-chip:focus-visible, .pz-select:focus-visible, .pz-event:focus-visible, .pz-agenda-item:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--focus) 45%, transparent); outline-offset: 1px;
+}
+
+/* ── Button: kapsułka ze szkła ───────────────────────── */
+.pz-btn {
+  font: inherit; font-size: 15px; font-weight: 500; line-height: 20px; letter-spacing: -0.01em;
+  height: var(--control-height); min-width: var(--control-height); padding: 0 var(--space-4);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: var(--radius-pill); color: var(--ink); cursor: pointer;
+  background: linear-gradient(180deg, var(--glass-tint), transparent 60%), var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%); backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--shadow-rim), 0 0 0 0.5px var(--glass-edge), 0 2px 8px rgba(0,0,0,0.06);
+  transition: transform .18s cubic-bezier(.3,.7,.4,1.4), background-color .15s, box-shadow .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.pz-btn:hover { background-color: rgba(255,255,255,0.85); }
+.pz-btn:active { transform: scale(0.95); }
+.pz-btn-primary {
+  background: linear-gradient(180deg, rgba(255,255,255,0.22), transparent 55%), var(--accent);
+  border-color: rgba(255,255,255,0.25); color: var(--on-accent); font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 0 0.5px rgba(0,60,140,0.3), 0 4px 14px rgba(0,113,227,0.28);
+}
+.pz-btn-primary:hover { background-color: var(--accent); filter: brightness(1.06); }
+.pz-btn-plain { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--accent-ink); }
+.pz-btn-plain:hover { background: rgba(0,0,0,0.04); }
+.pz-btn-icon { padding: 0; width: var(--control-height); }
+.pz-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── Select ───────────────────────────────────────────── */
+.pz-select {
+  font: inherit; font-size: 15px; height: var(--control-height); padding: 0 var(--space-6) 0 var(--space-3);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink);
+}
+
+/* ── GroupChip: kapsułki; wybrana = czarna ───────────── */
+.pz-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pz-chip {
+  font: inherit; font-size: 13px; font-weight: 600; line-height: 18px; font-variant-numeric: tabular-nums;
+  height: 32px; min-width: 42px; padding: 0 var(--space-3);
+  border-radius: var(--radius-pill); color: var(--ink); cursor: pointer;
+  background: rgba(255,255,255,0.55); border: 1px solid var(--glass-rim);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 0 0 0.5px var(--glass-edge);
+  transition: transform .18s cubic-bezier(.3,.7,.4,1.4), background .15s, color .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.pz-chip:hover { background: rgba(255,255,255,0.9); }
+.pz-chip:active { transform: scale(0.94); }
+.pz-chip[aria-pressed="true"] {
+  background: var(--ink); color: var(--on-ink); border-color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 12px rgba(0,0,0,0.18);
+}
+.pz-chip-all[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+
+/* ── Badge: mała kapsułka ────────────────────────────── */
+.pz-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; line-height: 16px; padding: 1px 8px; border-radius: var(--radius-pill);
+  background: var(--surface-grouped); color: var(--ink-muted); white-space: nowrap;
+}
+.pz-badge-cancelled { background: var(--cancelled-bg); color: var(--cancelled-ink); }
+.pz-badge-moved { background: var(--moved-bg); color: var(--moved-ink); }
+.pz-badge-online { background: var(--online-bg); color: var(--online-edge); }
+.pz-badge-new { background: var(--accent-soft); color: var(--accent-ink); }
+
+/* ── Type tag (etykieta typu zajęć) ──────────────────── */
+.pz-type { font-size: 11px; font-weight: 600; line-height: 13px; letter-spacing: .04em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 5px; }
+.pz-type::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+
+/* ── EventBlock ──────────────────────────────────────── */
+.pz-event {
+  --ev-bg: var(--lecture-bg); --ev-edge: var(--lecture-edge); --ev-ink: var(--lecture-ink);
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow: hidden;
+  padding: 7px 9px; border-radius: var(--radius-md);
+  background: var(--ev-bg); color: var(--ev-ink); border: 1px solid rgba(255,255,255,0.7);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 0 0 0.5px color-mix(in srgb, var(--ev-edge) 18%, transparent);
+  text-decoration: none; cursor: pointer;
+  transition: transform .2s cubic-bezier(.3,.7,.4,1.2), box-shadow .2s;
+}
+.pz-event-lecture    { --ev-bg: var(--lecture-bg);    --ev-edge: var(--lecture-edge);    --ev-ink: var(--lecture-ink); }
+.pz-event-online     { --ev-bg: var(--online-bg);     --ev-edge: var(--online-edge);     --ev-ink: var(--online-ink); }
+.pz-event-simulation { --ev-bg: var(--simulation-bg); --ev-edge: var(--simulation-edge); --ev-ink: var(--simulation-ink); }
+.pz-event-seminar    { --ev-bg: var(--seminar-bg);    --ev-edge: var(--seminar-edge);    --ev-ink: var(--seminar-ink); }
+.pz-event-exercise   { --ev-bg: var(--exercise-bg);   --ev-edge: var(--exercise-edge);   --ev-ink: var(--exercise-ink); }
+.pz-event .pz-type { color: var(--ev-edge); }
+.pz-event-time { font-size: 12px; font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; }
+.pz-event-title { font-size: 12px; font-weight: 600; line-height: 16px; letter-spacing: -0.005em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pz-event-meta { font-size: 12px; line-height: 16px; opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pz-event-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.pz-event:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 0 0 0.5px color-mix(in srgb, var(--ev-edge) 30%, transparent), 0 6px 16px color-mix(in srgb, var(--ev-edge) 18%, transparent); z-index: 3; }
+.pz-event:active { transform: scale(0.98); }
+/* stan: przeplanowane — przerywana ramka */
+.pz-event.is-moved { border: 1.5px dashed var(--moved-edge); }
+/* stan: odwołane — wygaszone, kreskowane, przekreślony przedmiot */
+.pz-event.is-cancelled {
+  background: repeating-linear-gradient(135deg, var(--surface-grouped) 0 6px, var(--surface-raised) 6px 12px);
+  color: var(--ink-muted); box-shadow: 0 0 0 0.5px var(--line);
+}
+.pz-event.is-cancelled .pz-type { color: var(--ink-muted); }
+.pz-event.is-cancelled .pz-event-title { text-decoration: line-through; text-decoration-thickness: 1px; }
+/* kompaktowy: krótkie bloki w siatce */
+.pz-event-compact { padding: 4px 7px; }
+.pz-event-compact .pz-event-meta { -webkit-line-clamp: 1; }
+
+/* ── DayHeader ───────────────────────────────────────── */
+.pz-dayhdr { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: var(--space-2) var(--space-1) 10px; color: var(--ink-muted); }
+.pz-dayhdr-name { font-size: 11px; font-weight: 600; line-height: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.pz-dayhdr-date { font-size: 20px; font-weight: 600; line-height: 24px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--ink); min-width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--radius-pill); }
+.pz-dayhdr.is-today { color: var(--accent-ink); }
+.pz-dayhdr.is-today .pz-dayhdr-date { background: var(--accent); color: var(--on-accent); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 12px rgba(0,113,227,0.3); }
+.pz-dayhdr.is-weekend .pz-dayhdr-name::after { content: " · zjazd"; text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+/* ── WeekNav: pływający pasek ze szkła ───────────────── */
+.pz-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3);
+  padding: 8px; border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, var(--glass-tint), transparent 60%), var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%); backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--shadow-rim), var(--shadow-glass);
+}
+.pz-weeknav { display: flex; align-items: center; gap: 4px; }
+.pz-weeknav .pz-btn-icon { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--accent-ink); }
+.pz-weeknav .pz-btn-icon:hover { background: rgba(0,0,0,0.05); }
+.pz-weeknav-label { font-size: 17px; font-weight: 600; line-height: 22px; letter-spacing: -0.015em; min-width: 15ch; text-align: center; font-variant-numeric: tabular-nums; }
+.pz-weeknav-sub { display: block; font-size: 12px; font-weight: 400; line-height: 16px; color: var(--ink-muted); letter-spacing: 0; }
+.pz-toolbar-end { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); padding-right: var(--space-2); }
+.pz-updated { font-size: 12px; line-height: 16px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* ── ChangesNotice: karta ze szkła z ikoną ───────────── */
+.pz-notice {
+  display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-3); align-items: start;
+  padding: 14px var(--space-4); border-radius: var(--radius-lg); color: var(--ink);
+  background: linear-gradient(180deg, var(--glass-tint), transparent 60%), var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%); backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-rim); box-shadow: var(--shadow-rim), var(--shadow-glass);
+}
+.pz-notice-icon { grid-row: span 2; width: 32px; height: 32px; padding: 7px; box-sizing: border-box; border-radius: 50%; background: var(--moved-bg); stroke: var(--moved-ink); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pz-notice-title { font-size: 15px; font-weight: 600; line-height: 20px; letter-spacing: -0.01em; }
+.pz-notice ul { grid-column: 2; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+.pz-notice li b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ── Legend ──────────────────────────────────────────── */
+.pz-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; }
+.pz-legend li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.pz-legend-swatch { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.pz-sw-lecture { background: var(--lecture-bg); box-shadow: inset 0 0 0 3px var(--lecture-edge); }
+.pz-sw-online { background: var(--online-bg); box-shadow: inset 0 0 0 3px var(--online-edge); }
+.pz-sw-simulation { background: var(--simulation-bg); box-shadow: inset 0 0 0 3px var(--simulation-edge); }
+.pz-sw-seminar { background: var(--seminar-bg); box-shadow: inset 0 0 0 3px var(--seminar-edge); }
+.pz-sw-exercise { background: var(--exercise-bg); box-shadow: inset 0 0 0 3px var(--exercise-edge); }
+.pz-sw-moved { background: transparent; border: 1.5px dashed var(--moved-edge); box-sizing: border-box; }
+.pz-sw-cancelled { background: repeating-linear-gradient(135deg, var(--line-strong) 0 2px, var(--surface-raised) 2px 4px); }
+
+/* ── AgendaDay (lista, telefon): grupy jak w ustawieniach iOS ── */
+.pz-agenda { display: flex; flex-direction: column; gap: var(--space-6); }
+.pz-agenda-day h3 { margin: 0 0 var(--space-2) var(--space-1); font-size: 22px; font-weight: 700; line-height: 28px; letter-spacing: -0.016em; display: flex; align-items: baseline; gap: var(--space-2); }
+.pz-agenda-day h3 small { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink-muted); }
+.pz-agenda-day.is-today h3, .pz-agenda-day.is-today h3 small { color: var(--accent-ink); }
+.pz-agenda-list {
+  display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none;
+  background: var(--surface-raised); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden;
+}
+.pz-agenda-list > li + li .pz-agenda-item { box-shadow: inset 72px 0 0 var(--surface-raised), inset 0 0.5px 0 var(--line); }
+.pz-agenda-item {
+  display: grid; grid-template-columns: 52px 1fr; gap: var(--space-3);
+  padding: 12px var(--space-4); background: var(--surface-raised); border: 0; color: var(--ink);
+  transition: background .15s; -webkit-tap-highlight-color: transparent;
+}
+.pz-agenda-item:hover { background: #fafafa; }
+.pz-agenda-item:active { background: var(--surface-grouped); }
+.pz-agenda-time { font-size: 12px; font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+.pz-agenda-time b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink); }
+.pz-agenda-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pz-agenda-title { font-size: 15px; font-weight: 600; line-height: 20px; letter-spacing: -0.01em; }
+.pz-agenda-meta { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.pz-agenda-item .pz-type.t-lecture { color: var(--lecture-edge); }
+.pz-agenda-item .pz-type.t-online { color: var(--online-edge); }
+.pz-agenda-item .pz-type.t-simulation { color: var(--simulation-edge); }
+.pz-agenda-item .pz-type.t-seminar { color: var(--seminar-edge); }
+.pz-agenda-item .pz-type.t-exercise { color: var(--exercise-edge); }
+.pz-agenda-item.is-cancelled .pz-agenda-title { text-decoration: line-through; color: var(--ink-muted); }
+.pz-agenda-item.is-moved { box-shadow: inset 0 0 0 1.5px var(--moved-edge) !important; border-radius: var(--radius-lg); }
+.pz-agenda-empty { padding: 14px var(--space-4); font-size: 15px; color: var(--ink-muted); background: rgba(255,255,255,0.6); border-radius: var(--radius-lg); box-shadow: 0 0 0 0.5px var(--line); }
+
+/* ── WeekGrid: biała karta ───────────────────────────── */
+.pz-week { --days: 5; --start-hour: 8; --hours: 12; overflow-x: auto; border-radius: var(--radius-lg); }
+.pz-week-inner {
+  display: grid; min-width: calc(var(--time-gutter) + var(--days) * var(--day-min-width));
+  grid-template-columns: var(--time-gutter) repeat(var(--days), minmax(var(--day-min-width), 1fr));
+  border-radius: var(--radius-lg); overflow: hidden; background: var(--surface-raised); box-shadow: var(--shadow-card);
+}
+.pz-week-corner { border-bottom: 0.5px solid var(--line); background: var(--surface-raised); }
+.pz-week .pz-dayhdr { border-bottom: 0.5px solid var(--line); }
+.pz-week-times { position: relative; height: calc(var(--hours) * var(--hour-height)); }
+.pz-week-times span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 11px; font-weight: 500; line-height: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.pz-week-col {
+  position: relative; height: calc(var(--hours) * var(--hour-height)); border-left: 0.5px solid var(--line);
+  background-image: linear-gradient(var(--line) 0.5px, transparent 0.5px); background-size: 100% var(--hour-height);
+}
+.pz-week-col.is-today { background-color: var(--accent-soft); }
+.pz-week-col .pz-event { position: absolute; left: 3px; right: 3px; }
+.pz-week-col .pz-event.half-l { right: calc(50% + 1px); }
+.pz-week-col .pz-event.half-r { left: calc(50% + 1px); }
+.pz-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--accent); z-index: 4; border-radius: 1px; }
+.pz-now::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface-raised); }
+
+/* ── Sheet: arkusz ze szkła (dialog) ─────────────────── */
+.pz-sheet {
+  border: 1px solid var(--glass-rim); padding: 0; border-radius: var(--radius-xl); color: var(--ink);
+  background: linear-gradient(180deg, var(--glass-tint), transparent 40%), var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.6)) saturate(180%); backdrop-filter: blur(calc(var(--glass-blur) * 1.6)) saturate(180%);
+  box-shadow: var(--shadow-rim), var(--shadow-float);
+}
+.pz-sheet::backdrop { background: rgba(0,0,0,0.18); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.pz-sheet-grabber { display: block; width: 36px; height: 5px; border-radius: 3px; background: rgba(60,60,67,0.3); margin: 8px auto 0; }
+.pz-sheet h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 28px; letter-spacing: -0.016em; }
+
+/* ── List (ustawienia, szczegóły): grupa wierszy ────── */
+.pz-list { margin: 0; padding: 0; list-style: none; background: var(--surface-raised); border-radius: 14px; box-shadow: 0 0 0 0.5px var(--line); overflow: hidden; }
+.pz-list > * + * { box-shadow: inset 0 0.5px 0 var(--line); }
+.pz-list-row { display: flex; align-items: center; gap: var(--space-3); padding: 11px var(--space-4); min-height: 44px; box-sizing: border-box; font-size: 15px; line-height: 20px; }
+
+/* ── Strona ── */
+html { background: var(--surface); }
+body.pz-ambient { min-height: 100vh; }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: max(var(--space-8), env(safe-area-inset-top)) var(--space-6) var(--space-4); }
+.page-title { margin: 0; font-family: var(--font-display); font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em; }
+.page-sub { margin: 2px 0 0; font-size: 15px; line-height: 20px; color: var(--ink-muted); }
+.toolbar-wrap { position: sticky; top: 0; z-index: 10; padding: var(--space-2) var(--space-6) 0; padding-top: max(var(--space-2), env(safe-area-inset-top)); }
+.toolbar-groups { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.toolbar-groups > span { font-size: 13px; line-height: 18px; color: var(--ink-muted); padding-left: var(--space-2); }
+.pz-toolbar .pz-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.pz-toolbar .pz-chips::-webkit-scrollbar { display: none; }
+.pz-chip { flex: none; }
+main { padding: var(--space-4) var(--space-6) var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+.notice-wrap { position: relative; }
+.notice-wrap .pz-btn { position: absolute; top: 10px; right: 10px; height: 30px; font-size: 13px; }
+.notice-wrap .pz-notice { padding-right: 96px; }
+.status { padding: var(--space-8) var(--space-4); text-align: center; color: var(--ink-muted); font-size: 15px; line-height: 20px; border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
+  background: linear-gradient(180deg, var(--glass-tint), transparent 60%), var(--glass-fill); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%); backdrop-filter: blur(var(--glass-blur)) saturate(180%); border: 1px solid var(--glass-rim); box-shadow: var(--shadow-rim), var(--shadow-glass); }
+.status strong { color: var(--ink); font-size: 17px; font-weight: 600; }
+.pz-week-inner { min-width: 0; }
+.pz-week-col .pz-event { right: auto; }
+.pz-event { text-align: left; font: inherit; }
+.pz-event.is-narrow .pz-type { display: none; }
+.pz-event.is-narrow { padding: 4px 5px; }
+.pz-agenda-item { text-decoration: none; font: inherit; text-align: left; width: 100%; cursor: pointer; }
+.pz-legend { padding: 0 var(--space-1); }
+.view-agenda { display: none; }
+.head-actions { display: flex; gap: var(--space-2); align-items: center; }
+.head-actions .pz-btn { position: relative; height: 40px; }
+.head-actions .pz-btn-icon { width: 40px; }
+.dot { position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--cancelled-ink); box-shadow: 0 0 0 2px #fff; }
+.pz-btn[aria-pressed="true"] { color: var(--accent-ink); }
+.offline { font-size: 12px; line-height: 16px; color: var(--moved-ink); background: var(--moved-bg); padding: 2px 10px; border-radius: var(--radius-pill); }
+@media (max-width: 639px) {
+  .page-head { padding: max(var(--space-6), env(safe-area-inset-top)) var(--space-4) var(--space-3); flex-wrap: nowrap; align-items: center; }
+  .page-title { font-size: 30px; line-height: 36px; }
+  .page-sub { font-size: 13px; line-height: 18px; }
+  .toolbar-wrap { padding: max(6px, env(safe-area-inset-top)) var(--space-3) 0; }
+  .pz-toolbar { gap: 6px; padding: 6px; border-radius: 24px; }
+  .pz-weeknav { flex: 1; justify-content: space-between; }
+  .pz-weeknav-label { font-size: 16px; min-width: 0; }
+  .toolbar-groups { flex-basis: 100%; }
+  .toolbar-groups > span { display: none; }
+  main { padding: var(--space-3) var(--space-4) var(--space-8); }
+  .view-week { display: none; }
+  .view-agenda { display: block; }
+  .pz-toolbar-end { display: none; }
+}
+/* arkusze */
+.sheet-section { display: flex; flex-direction: column; gap: var(--space-2); }
+.sheet-section h3 { margin: 0 0 0 var(--space-4); font-size: 13px; line-height: 18px; font-weight: 400; text-transform: uppercase; letter-spacing: .02em; color: var(--ink-muted); }
+.hint { font-size: 15px; line-height: 20px; color: var(--ink-muted); margin: 0; }
+.hint b { color: var(--ink); }
+.radio { display: flex; gap: var(--space-3); align-items: flex-start; padding: 12px var(--space-4); background: var(--surface-raised); border-radius: 14px; box-shadow: 0 0 0 0.5px var(--line); cursor: pointer; font-size: 15px; line-height: 20px; transition: box-shadow .15s, background .15s; }
+.radio:has(input:checked) { background: var(--accent-soft); box-shadow: 0 0 0 1.5px var(--accent); }
+.radio input { accent-color: var(--accent); width: 20px; height: 20px; margin: 0; flex: none; }
+.radio small { display: block; color: var(--ink-muted); font-size: 13px; line-height: 18px; margin-top: 2px; }
+.row { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
+.msg { font-size: 13px; line-height: 18px; color: var(--ink-muted); min-height: 18px; }
+.changeset { display: flex; flex-direction: column; gap: 10px; padding: 14px var(--space-4); background: var(--surface-raised); border-radius: 14px; box-shadow: 0 0 0 0.5px var(--line); }
+.changeset + .changeset { margin-top: var(--space-3); }
+.changeset time { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.change { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2); align-items: start; font-size: 15px; line-height: 20px; }
+.change .pz-badge { margin-top: 1px; }
+dialog.detail { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; }
+dialog.detail.sheet { width: min(520px, calc(100vw - 24px)); }
+dialog.detail[open] { animation: sheet-in .32s cubic-bezier(.2,.9,.3,1.15); }
+@keyframes sheet-in { from { opacity: 0; transform: scale(.94) translateY(12px); } to { opacity: 1; transform: none; } }
+.pz-sheet-grabber { display: none; }
+@media (max-width: 639px) {
+  dialog.detail, dialog.detail.sheet { width: calc(100vw - 16px); max-width: calc(100vw - 16px); max-height: 88vh; margin: auto auto 8px; border-radius: 32px; padding-bottom: env(safe-area-inset-bottom); }
+  dialog.detail[open] { animation: sheet-up .36s cubic-bezier(.2,.9,.3,1.05); }
+  .pz-sheet-grabber { display: block; }
+}
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+.foot { padding: 0 var(--space-6) var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.foot a { color: inherit; }
+.detail-body { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.detail-body h2 { padding-right: var(--space-8); }
+.detail-when { font-size: 15px; line-height: 21px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.detail-when b { color: var(--ink); font-size: 17px; }
+.detail-list { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 0 var(--space-4); font-size: 15px; line-height: 20px; background: var(--surface-raised); border-radius: 14px; box-shadow: 0 0 0 0.5px var(--line); padding: 0 var(--space-4); }
+.detail-list dt, .detail-list dd { padding: 11px 0; }
+.detail-list dt:not(:first-of-type), .detail-list dd:not(:first-of-type) { box-shadow: inset 0 0.5px 0 var(--line); }
+.detail-list dt { color: var(--ink-muted); }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; }
+.detail-close { position: absolute; top: 14px; right: 14px; width: 32px !important; height: 32px !important; min-width: 32px; color: var(--ink-muted); }
+.detail-close svg { width: 15px; height: 15px; stroke-width: 2.6; }
+.t-lecture { color: var(--lecture-edge); } .t-online { color: var(--online-edge); } .t-simulation { color: var(--simulation-edge); } .t-seminar { color: var(--seminar-edge); } .t-exercise { color: var(--exercise-edge); }
+.detail-note { padding: 12px var(--space-4); border-radius: 14px; background: var(--surface-grouped); font-size: 15px; line-height: 20px; white-space: pre-line; }
+.detail-note.is-cancelled { background: var(--cancelled-bg); color: var(--cancelled-ink); }
+.detail-note.is-moved { background: var(--moved-bg); color: var(--moved-ink); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.notice-wrap .pz-notice { padding-right: var(--space-4); }
+.notice-wrap .pz-notice-title { padding-right: 80px; min-height: 30px; display: flex; align-items: center; }
+.pz-agenda { gap: 28px; }
+@media (max-width: 639px) {
+  .page-head { flex-direction: column-reverse; align-items: stretch; gap: var(--space-2); padding-top: max(var(--space-3), env(safe-area-inset-top)); }
+  .head-actions { justify-content: flex-end; }
+  .head-actions .pz-btn { height: 38px; }
+  .head-actions .pz-btn-icon { width: 38px; }
+}
+.status .diag { font-size: 12px; line-height: 16px; color: var(--ink-muted); } .status .diag a { color: var(--accent-ink); }
+</style>
+</head>
+<body class="pz-ambient">
+<div aria-hidden="true" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1000;pointer-events:none;padding:4px 10px;border-radius:999px;background:#ff8a00;color:#fff;font:700 12px/16px -apple-system,system-ui,sans-serif;letter-spacing:.06em;box-shadow:0 2px 8px rgba(0,0,0,.18)">TEST</div>
+<header class="page-head">
+  <div>
+    <h1 class="page-title">Plan zajęć</h1>
+    <p class="page-sub" id="sub">Ładowanie…</p>
+  </div>
+  <div class="head-actions">
+    <button class="pz-btn" id="installBtn" hidden>Zainstaluj</button>
+    <button class="pz-btn pz-btn-icon" id="changesBtn" aria-label="Ostatnie zmiany"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="dot" id="changesDot" hidden></span></button>
+    <button class="pz-btn pz-btn-icon" id="notifBtn" aria-label="Powiadomienia" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+  </div>
+</header>
+
+<div class="toolbar-wrap"><div class="pz-toolbar">
+  <div class="pz-weeknav">
+    <button class="pz-btn pz-btn-icon" id="prev" aria-label="Poprzedni tydzień"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="pz-weeknav-label" id="weekLabel" aria-live="polite"></div>
+    <button class="pz-btn pz-btn-icon" id="next" aria-label="Następny tydzień"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  <button class="pz-btn pz-btn-primary" id="today">Dziś</button>
+  <div class="toolbar-groups">
+    <span id="groupsLabel">Grupa:</span>
+    <div class="pz-chips" role="group" aria-labelledby="groupsLabel" id="groups"></div>
+  </div>
+  <div class="pz-toolbar-end"><span class="pz-updated" id="updated"></span></div>
+</div></div>
+
+<main>
+  <div id="notice"></div>
+  <div id="view"></div>
+  <ul class="pz-legend" id="legend" aria-label="Legenda"></ul>
+</main>
+<p class="foot">Dane pobierane automatycznie z arkusza planu. W razie wątpliwości obowiązuje arkusz dziekanatu.</p>
+
+<dialog class="pz-sheet detail" id="detail" aria-labelledby="detailTitle">
+  <span class="pz-sheet-grabber" aria-hidden="true"></span>
+  <button class="pz-btn pz-btn-icon detail-close" id="detailClose" aria-label="Zamknij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  <div class="detail-body" id="detailBody"></div>
+</dialog>
+
+<dialog class="pz-sheet detail sheet" id="changesDlg" aria-labelledby="changesTitle">
+  <span class="pz-sheet-grabber" aria-hidden="true"></span>
+  <button class="pz-btn pz-btn-icon detail-close" data-close aria-label="Zamknij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  <div class="detail-body">
+    <h2 id="changesTitle">Ostatnie zmiany</h2>
+    <p class="hint" id="changesInfo"></p>
+    <div id="changesList"></div>
+  </div>
+</dialog>
+
+<dialog class="pz-sheet detail sheet" id="notifDlg" aria-labelledby="notifTitle">
+  <span class="pz-sheet-grabber" aria-hidden="true"></span>
+  <button class="pz-btn pz-btn-icon detail-close" data-close aria-label="Zamknij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  <div class="detail-body" id="notifBody">
+    <h2 id="notifTitle">Powiadomienia</h2>
+    <div id="notifContent"></div>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+// Kolumny arkusza (pierwsza kolumna jest pusta)
+const COL = { kierunek: 1, data: 2, dzien: 3, godzina: 4, lgodz: 5, grupa: 6, tytul: 7, nazwisko: 8, przedmiot: 9, metoda: 10, miejsce: 11, uwagi: 12 };
+const DAY_SHORT = ['Ndz', 'Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob'];
+const DAY_LONG = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+const MON_SHORT = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
+const MON_GEN = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+const TYPES = { lecture: 'Wykład', online: 'Online', simulation: 'Symulacje', seminar: 'Seminarium', exercise: 'Ćwiczenia' };
+const HOUR = 52; // = token hour-height
+
+// PLAN_NS: przedrostek kluczy w pamięci telefonu, żeby wersja testowa (test/) nie mieszała się z główną.
+const NS = window.PLAN_NS || '';
+const store = {
+  get(k) { try { return localStorage.getItem(NS + k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(NS + k, v); } catch (e) {} },
+};
+
+const state = { events: [], notice: [], updated: null, kierunek: '', weekStart: mondayOf(new Date()), group: '' };
+const $ = (id) => document.getElementById(id);
+
+// ── narzędzia ─────────────────────────────────────────────
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function dkey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const wd = x.getDay(); return addDays(x, wd === 0 ? -6 : 1 - wd); }
+function hm(min) { return pad(Math.floor(min / 60)) + ':' + pad(min % 60); }
+function titleCase(w) { return w.toLocaleLowerCase('pl').replace(/(^|[-\s])(\p{L})/gu, (a, b, c) => b + c.toLocaleUpperCase('pl')); }
+function groupLabel(g) { return g ? 'gr. ' + g : ''; }
+
+function weekLabel(mon, days) {
+  const end = addDays(mon, days - 1);
+  if (mon.getMonth() === end.getMonth()) return mon.getDate() + '–' + end.getDate() + ' ' + MON_SHORT[end.getMonth()] + ' ' + end.getFullYear();
+  const y = mon.getFullYear() === end.getFullYear() ? '' : ' ' + mon.getFullYear();
+  return mon.getDate() + ' ' + MON_SHORT[mon.getMonth()] + y + ' – ' + end.getDate() + ' ' + MON_SHORT[end.getMonth()] + ' ' + end.getFullYear();
+}
+
+// ── dane z arkusza → zajęcia ──────────────────────────────
+function people(rawNames, rawTitles) {
+  const titles = (rawTitles || '').split('\n').map((s) => s.trim()).filter(Boolean);
+  const first = (rawNames || '').split('\n')[0] || '';
+  return first.split('/').map((p) => p.trim()).filter(Boolean).map((p, i) => {
+    const words = p.split(/\s+/);
+    const isSur = (w) => w === w.toLocaleUpperCase('pl') && /\p{Lu}/u.test(w);
+    const sur = words.filter(isSur).map(titleCase);
+    const rest = words.filter((w) => !isSur(w));
+    const shortName = sur.join(' ') || p;
+    return { short: shortName, full: [titles[i] || (i === 0 ? titles[0] : ''), ...rest, ...sur].filter(Boolean).join(' ') || p };
+  });
+}
+
+function place(raw, online) {
+  const lines = (raw || '').split('\n').map((s) => s.trim()).filter(Boolean);
+  const plain = lines.filter((l) => !/@/.test(l));
+  if (online) return { short: 'ZOOM', full: plain.join(', ') || 'Platforma ZOOM', extra: lines.filter((l) => /@/.test(l)) };
+  let room = '', bld = '';
+  for (const l of plain) {
+    const m = /^(.*?)\s*sala\s*(?:nr\.?)?\s*(.+)$/i.exec(l);
+    if (m) { room = m[2].trim(); if (m[1].trim()) bld = m[1].trim(); }
+  }
+  if (!bld) bld = plain.find((l) => /\d/.test(l) && !/sala/i.test(l)) || '';
+  const short = room ? 's. ' + room + (bld ? ' · ' + bld : '') : (plain[plain.length - 1] || '');
+  return { short, full: plain.join(', '), extra: lines.filter((l) => /@/.test(l)) };
+}
+
+function parseRow(r, i) {
+  const d = /^\s*(\d{4})\.(\d{1,2})\.(\d{1,2})/.exec(r[COL.data] || '');
+  const t = /(\d{1,2})[.:](\d{2})\s*[-–]\s*(\d{1,2})[.:](\d{2})/.exec(r[COL.godzina] || '');
+  if (!d || !t) return null;
+  const method = (r[COL.metoda] || '').trim();
+  const ml = method.toLowerCase();
+  const online = /on\s*-?\s*line/.test(ml) || /zoom/i.test(r[COL.miejsce] || '');
+  const type = /seminar/.test(ml) ? 'seminar' : /symulac/.test(ml) ? 'simulation' : /ćwicz/.test(ml) ? 'exercise' : online ? 'online' : 'lecture';
+  const note = (r[COL.uwagi] || '').trim();
+  const moved = /przeplanow/i.test(note);
+  const movedTo = (/na\s+dzie[nń]\s*([\d.]+\d)/i.exec(note) || [])[1] || '';
+  return {
+    id: i,
+    date: new Date(+d[1], +d[2] - 1, +d[3]),
+    start: +t[1] * 60 + +t[2],
+    end: +t[3] * 60 + +t[4],
+    hours: (r[COL.lgodz] || '').trim(),
+    group: (r[COL.grupa] || '').replace(/\s+/g, '').toLowerCase(),
+    subject: (r[COL.przedmiot] || '').replace(/\s*\n\s*/g, ' ').trim() || 'Zajęcia',
+    teachers: people(r[COL.nazwisko], r[COL.tytul]),
+    method, type, online,
+    place: place(r[COL.miejsce], online),
+    note,
+    cancelled: /odwoł/i.test(note),
+    moved, movedTo,
+  };
+}
+
+function matchesGroup(ev) {
+  const g = state.group;
+  if (!g || !ev.group) return true;
+  if (ev.group === g) return true;
+  return /^\d+$/.test(ev.group) && g.startsWith(ev.group) && !/^\d/.test(g.slice(ev.group.length));
+}
+function visible() { return state.events.filter(matchesGroup); }
+
+// ── render: wspólne ──────────────────────────────────────
+function badgesHtml(ev) {
+  const b = [];
+  if (ev.cancelled) b.push('<span class="pz-badge pz-badge-cancelled">Odwołane</span>');
+  else if (ev.moved) b.push('<span class="pz-badge pz-badge-moved">' + (ev.movedTo ? 'Przeniesione → ' + esc(ev.movedTo) : 'Przeplanowane') + '</span>');
+  return b.join('');
+}
+function metaParts(ev) {
+  return [groupLabel(ev.group), ev.place.short, ev.teachers.map((p) => p.short).join(', ')].filter(Boolean);
+}
+function stateCls(ev) { return (ev.cancelled ? ' is-cancelled' : '') + (ev.moved && !ev.cancelled ? ' is-moved' : ''); }
+function ariaLabel(ev) {
+  return [TYPES[ev.type], hm(ev.start) + '–' + hm(ev.end), ev.subject, ...metaParts(ev), ev.cancelled ? 'odwołane' : '', ev.moved ? 'przeplanowane' : ''].filter(Boolean).join(', ');
+}
+
+function renderGroups() {
+  const set = new Set();
+  state.events.forEach((e) => { if (/^\d+[a-z]$/.test(e.group)) set.add(e.group); });
+  let groups = [...set].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
+  if (!groups.length) state.events.forEach((e) => { if (e.group) set.add(e.group); }), groups = [...set].sort();
+  if (state.group && !groups.includes(state.group)) state.group = '';
+  $('groups').innerHTML = ['<button class="pz-chip pz-chip-all" data-g="" aria-pressed="' + !state.group + '">Wszystkie</button>']
+    .concat(groups.map((g) => '<button class="pz-chip" data-g="' + esc(g) + '" aria-pressed="' + (state.group === g) + '">' + esc(g) + '</button>')).join('');
+}
+
+function renderNotice() {
+  const key = state.notice.join('|');
+  if (!state.notice.length || store.get('pz-notice-hidden') === key) { $('notice').innerHTML = ''; return; }
+  $('notice').innerHTML = '<div class="notice-wrap"><div class="pz-notice" role="status">' +
+    '<svg class="pz-notice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>' +
+    '<div class="pz-notice-title">Zmiany w planie</div><ul>' +
+    state.notice.map((n) => {
+      const m = /^([\d.\s/]+?)\s*[-–]\s*(.+)$/.exec(n);
+      return '<li>' + (m ? '<b>' + esc(m[1].trim()) + '</b> — ' + esc(m[2]) : esc(n)) + '</li>';
+    }).join('') + '</ul></div><button class="pz-btn" id="hideNotice">Ukryj</button></div>';
+  $('hideNotice').onclick = () => { store.set('pz-notice-hidden', key); renderNotice(); };
+}
+
+function renderLegend(evs) {
+  const used = new Set(evs.map((e) => e.type));
+  const items = Object.keys(TYPES).filter((t) => used.has(t)).map((t) => '<li><span class="pz-legend-swatch pz-sw-' + t + '"></span>' + TYPES[t] + '</li>');
+  if (evs.some((e) => e.moved && !e.cancelled)) items.push('<li><span class="pz-legend-swatch pz-sw-moved"></span>Przeplanowane</li>');
+  if (evs.some((e) => e.cancelled)) items.push('<li><span class="pz-legend-swatch pz-sw-cancelled"></span>Odwołane</li>');
+  $('legend').innerHTML = items.join('');
+}
+
+// ── render: tydzień ──────────────────────────────────────
+function layoutDay(evs) {
+  // przydział równoległych zajęć do torów (lanes) w obrębie nakładających się grup
+  evs.sort((a, b) => a.start - b.start || b.end - a.end || a.group.localeCompare(b.group));
+  let cluster = [], clusterEnd = -1, lanesEnd = [], maxLanes = 1;
+  const close = () => { const n = lanesEnd.length; cluster.forEach((e) => (e.lanes = n)); maxLanes = Math.max(maxLanes, n); cluster = []; lanesEnd = []; };
+  evs.forEach((e) => {
+    if (e.start >= clusterEnd && cluster.length) close();
+    let lane = lanesEnd.findIndex((end) => end <= e.start);
+    if (lane < 0) { lane = lanesEnd.length; lanesEnd.push(e.end); } else lanesEnd[lane] = e.end;
+    e.lane = lane; cluster.push(e); clusterEnd = Math.max(clusterEnd, e.end);
+  });
+  if (cluster.length) close();
+  return maxLanes;
+}
+
+function render() {
+  const all = visible();
+  const mon = state.weekStart;
+  const sunday = addDays(mon, 7);
+  const weekEvs = all.filter((e) => e.date >= mon && e.date < sunday);
+  const hasWeekend = weekEvs.some((e) => e.date.getDay() === 0 || e.date.getDay() === 6);
+  const days = hasWeekend ? 7 : 5;
+  $('weekLabel').textContent = weekLabel(mon, days);
+  renderLegend(weekEvs);
+
+  if (!weekEvs.length) {
+    const nextEv = all.filter((e) => e.date >= sunday).sort((a, b) => a.date - b.date)[0];
+    const prevEv = all.filter((e) => e.date < mon).sort((a, b) => b.date - a.date)[0];
+    const target = nextEv || prevEv;
+    $('view').innerHTML = '<div class="status"><strong>Brak zajęć w tym tygodniu' + (state.group ? ' dla grupy ' + esc(state.group) : '') + '</strong>' +
+      (target ? '<button class="pz-btn" id="jump">' + (nextEv ? 'Następne zajęcia: ' : 'Poprzednie zajęcia: ') + target.date.getDate() + ' ' + MON_GEN[target.date.getMonth()] + '</button>' : '') + '</div>';
+    if (target) $('jump').onclick = () => { state.weekStart = mondayOf(target.date); render(); };
+    return;
+  }
+
+  const byDay = [];
+  for (let i = 0; i < days; i++) byDay.push([]);
+  weekEvs.forEach((e) => { const i = Math.round((e.date - mon) / 864e5); if (i >= 0 && i < days) byDay[i].push(Object.assign({}, e)); });
+  const lanes = byDay.map(layoutDay);
+  const startH = Math.min(8, Math.floor(Math.min(...weekEvs.map((e) => e.start)) / 60));
+  const endH = Math.max(20, Math.ceil(Math.max(...weekEvs.map((e) => e.end)) / 60));
+  const hours = endH - startH;
+  const now = new Date();
+  const todayKey = dkey(now);
+
+  // widok tygodnia
+  const colW = lanes.map((n) => Math.max(128, n * 76));
+  let h = '<div class="pz-week view-week" style="--hours:' + hours + '"><div class="pz-week-inner" style="grid-template-columns:var(--time-gutter) ' +
+    colW.map((w) => 'minmax(' + w + 'px,1fr)').join(' ') + ';min-width:calc(var(--time-gutter) + ' + colW.reduce((a, b) => a + b, 0) + 'px)">';
+  h += '<div class="pz-week-corner"></div>';
+  for (let i = 0; i < days; i++) {
+    const d = addDays(mon, i), today = dkey(d) === todayKey, we = d.getDay() === 0 || d.getDay() === 6;
+    h += '<div class="pz-dayhdr' + (today ? ' is-today' : '') + (we ? ' is-weekend' : '') + '"><span class="pz-dayhdr-name">' + DAY_SHORT[d.getDay()] + '</span><span class="pz-dayhdr-date"' + (today ? ' aria-current="date"' : '') + '>' + d.getDate() + '</span></div>';
+  }
+  h += '<div class="pz-week-times" aria-hidden="true">';
+  for (let x = startH + 1; x < endH; x++) h += '<span style="top:' + (x - startH) * HOUR + 'px">' + x + ':00</span>';
+  h += '</div>';
+  byDay.forEach((evs, i) => {
+    const d = addDays(mon, i), today = dkey(d) === todayKey;
+    h += '<div class="pz-week-col' + (today ? ' is-today' : '') + '">';
+    if (today) {
+      const nm = now.getHours() * 60 + now.getMinutes();
+      if (nm > startH * 60 && nm < endH * 60) h += '<div class="pz-now" style="top:' + ((nm - startH * 60) / 60) * HOUR + 'px" aria-hidden="true"></div>';
+    }
+    evs.forEach((e) => {
+      const top = ((e.start - startH * 60) / 60) * HOUR + 2;
+      const height = ((e.end - e.start) / 60) * HOUR - 4;
+      const n = e.lanes;
+      const narrow = n >= 3;
+      const pos = 'top:' + top + 'px;height:' + height + 'px;left:calc(3px + (100% - 6px) * ' + e.lane + ' / ' + n + ');width:calc((100% - 6px) / ' + n + ' - ' + (n > 1 ? 2 : 0) + 'px)';
+      h += '<button class="pz-event pz-event-' + e.type + (narrow ? ' pz-event-compact is-narrow' : n === 2 ? ' pz-event-compact' : '') + stateCls(e) + '" data-id="' + e.id + '" style="' + pos + '" aria-label="' + esc(ariaLabel(e)) + '">' +
+        '<span class="pz-type">' + TYPES[e.type] + '</span>' +
+        '<span class="pz-event-time">' + hm(e.start) + '–' + hm(e.end) + '</span>' +
+        '<span class="pz-event-title">' + esc(e.subject) + '</span>' +
+        '<span class="pz-event-meta">' + esc(metaParts(e).join(' · ')) + '</span>' +
+        (badgesHtml(e) ? '<span class="pz-event-badges">' + badgesHtml(e) + '</span>' : '') + '</button>';
+    });
+    h += '</div>';
+  });
+  h += '</div></div>';
+
+  // widok listy (telefon)
+  h += '<div class="pz-agenda view-agenda">';
+  for (let i = 0; i < days; i++) {
+    const d = addDays(mon, i), today = dkey(d) === todayKey;
+    const evs = byDay[i].sort((a, b) => a.start - b.start || a.group.localeCompare(b.group));
+    if (!evs.length && (d.getDay() === 0 || d.getDay() === 6)) continue;
+    h += '<section class="pz-agenda-day' + (today ? ' is-today' : '') + '" ' + (today ? 'id="agendaToday"' : '') + '><h3>' + d.getDate() + ' ' + MON_GEN[d.getMonth()] + ' <small>' + DAY_LONG[d.getDay()] + (today ? ' · dziś' : '') + '</small></h3>';
+    if (!evs.length) h += '<div class="pz-agenda-empty">Brak zajęć' + (state.group ? ' dla grupy ' + esc(state.group) : '') + '</div>';
+    else {
+      h += '<ul class="pz-agenda-list">';
+      evs.forEach((e) => {
+        h += '<li><button class="pz-agenda-item' + stateCls(e) + '" data-id="' + e.id + '"><span class="pz-agenda-time"><b>' + hm(e.start) + '</b>' + hm(e.end) + '</span><span class="pz-agenda-body">' +
+          '<span class="pz-type t-' + e.type + '">' + TYPES[e.type] + '</span><span class="pz-agenda-title">' + esc(e.subject) + '</span>' +
+          '<span class="pz-agenda-meta">' + esc(metaParts(e).join(' · ')) + '</span>' + (badgesHtml(e) ? '<span class="pz-event-badges">' + badgesHtml(e) + '</span>' : '') + '</span></button></li>';
+      });
+      h += '</ul>';
+    }
+    h += '</section>';
+  }
+  h += '</div>';
+  $('view').innerHTML = h;
+}
+
+// ── szczegóły ─────────────────────────────────────────────
+function openDetail(id) {
+  const e = state.events.find((x) => x.id === id);
+  if (!e) return;
+  const d = e.date;
+  const rows = [];
+  if (e.group) rows.push(['Grupa', e.group]);
+  else rows.push(['Grupa', 'cały rok']);
+  if (e.teachers.length) rows.push([e.teachers.length > 1 ? 'Prowadzący' : 'Prowadzi', e.teachers.map((p) => p.full).join(', ')]);
+  rows.push(['Forma', e.method || TYPES[e.type]]);
+  rows.push(['Miejsce', e.place.full || '—']);
+  if (e.place.extra && e.place.extra.length) rows.push(['Kontakt', e.place.extra.join(', ')]);
+  let note = '';
+  if (e.note) note = '<div class="detail-note' + (e.cancelled ? ' is-cancelled' : e.moved ? ' is-moved' : '') + '">' + esc(e.note) + '</div>';
+  $('detailBody').innerHTML =
+    '<span class="pz-type t-' + e.type + '">' + TYPES[e.type] + '</span>' +
+    '<h2 id="detailTitle">' + esc(e.subject) + '</h2>' +
+    '<div class="detail-when">' + DAY_LONG[d.getDay()] + ', ' + d.getDate() + ' ' + MON_GEN[d.getMonth()] + ' ' + d.getFullYear() + '<br><b>' + hm(e.start) + '–' + hm(e.end) + '</b>' + (e.hours ? ' · ' + esc(e.hours) + ' godz. lekcyjnych' : '') + '</div>' +
+    (badgesHtml(e) ? '<div class="pz-event-badges">' + badgesHtml(e) + '</div>' : '') +
+    '<dl class="detail-list">' + rows.map((r) => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' + note;
+  const dlg = $('detail');
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+}
+
+// ── zdarzenia ─────────────────────────────────────────────
+function go(delta) { state.weekStart = addDays(state.weekStart, 7 * delta); render(); }
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('today').onclick = () => {
+  state.weekStart = mondayOf(new Date()); render();
+  const t = document.getElementById('agendaToday'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' });
+};
+$('groups').onclick = (ev) => {
+  const b = ev.target.closest('.pz-chip'); if (!b) return;
+  state.group = b.dataset.g; store.set('pz-group', state.group);
+  const url = new URL(location.href);
+  if (state.group) url.searchParams.set('grupa', state.group); else url.searchParams.delete('grupa');
+  history.replaceState(null, '', url);
+  renderGroups(); render();
+};
+$('view').onclick = (ev) => { const b = ev.target.closest('[data-id]'); if (b) openDetail(+b.dataset.id); };
+$('detailClose').onclick = () => $('detail').close();
+$('detail').addEventListener('click', (ev) => { if (ev.target === $('detail')) $('detail').close(); });
+document.addEventListener('keydown', (ev) => {
+  if (document.querySelector('dialog[open]') || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+  if (ev.key === 'ArrowLeft') go(-1);
+  if (ev.key === 'ArrowRight') go(1);
+});
+
+// ── dane ──────────────────────────────────────────────────
+const API = (new URLSearchParams(location.search).get('api') || window.PLAN_API || '').replace(/\/$/, '');
+state.changes = [];
+
+// Plan pokazujemy od razu z ostatniej zapisanej kopii, a w tle pobieramy świeży.
+let shown = false, lastKey = '';
+async function load(first) {
+  try {
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 12000);
+    const r = await fetch((API ? API + '/api/plan' : 'data.json') + '?t=' + Date.now(), { signal: ctl.signal });
+    clearTimeout(timer);
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    store.set('pz-plan', JSON.stringify(d));
+    apply(d, !shown);
+  } catch (e) {
+    const why = e && e.name === 'AbortError' ? 'Serwer nie odpowiedział w 12 s' : ((e && (e.name + ': ' + e.message)) || 'nieznany błąd');
+    if (!shown) $('view').innerHTML = '<div class="status"><strong>Nie udało się pobrać planu</strong>Sprawdź połączenie i spróbuj ponownie.' +
+      '<button class="pz-btn pz-btn-primary" onclick="location.reload()">Spróbuj ponownie</button>' +
+      '<small class="diag">Szczegóły: ' + esc(why) + (API ? '<br><a href="' + esc(API) + '/api/plan" target="_blank" rel="noopener">Otwórz serwer planu</a>' : '') + '</small></div>';
+  }
+}
+function apply(d, first) {
+  {
+    const key = JSON.stringify([d.rows, d.notice, d.changes]);
+    const same = shown && key === lastKey;
+    lastKey = key; shown = true;
+    state.events = (d.rows || []).map(parseRow).filter(Boolean);
+    state.notice = Array.isArray(d.notice) ? d.notice : [];
+    state.changes = Array.isArray(d.changes) ? d.changes : [];
+    state.checked = d.checked || d.updated;
+    updateChangesDot();
+    if ($('changesDlg').open) renderChanges();
+    const k = ((d.rows || [])[0] || [])[COL.kierunek] || '';
+    const m = /PIEL\w*\s+(I+)\s*ST/i.exec(k);
+    const today = new Date();
+    const y = today.getMonth() >= 8 ? today.getFullYear() : today.getFullYear() - 1;
+    $('sub').textContent = (m ? 'Pielęgniarstwo ' + m[1] + ' stopnia' : k) + ' · ' + y + '/' + (y + 1);
+    if (d.updated) {
+      const u = new Date(d.updated);
+      if (!isNaN(u)) $('updated').textContent = 'Dane z arkusza: ' + pad(u.getDate()) + '.' + pad(u.getMonth() + 1) + ', ' + pad(u.getHours()) + ':' + pad(u.getMinutes());
+    }
+    if (first) {
+      const qp = new URLSearchParams(location.search).get('grupa');
+      state.group = (qp || store.get('pz-group') || '').toLowerCase();
+    }
+    if (!same) { renderGroups(); renderNotice(); render(); }
+    if (first) {
+      const t = document.getElementById('agendaToday'); if (t && window.innerWidth < 640) t.scrollIntoView({ block: 'start' });
+      if (location.hash === '#zmiany') openChanges();
+    }
+  }
+}
+// ── historia zmian ────────────────────────────────────────
+const KIND = {
+  cancelled: ['Odwołane', 'pz-badge-cancelled'], removed: ['Usunięte', 'pz-badge-cancelled'],
+  rescheduled: ['Przeniesione', 'pz-badge-moved'], moved: ['Przeplanowane', 'pz-badge-moved'], changed: ['Zmiana', 'pz-badge-moved'],
+  added: ['Nowe', 'pz-badge-new'], notice: ['Komunikat', 'pz-badge-new'], restored: ['Przywrócone', 'pz-badge-online'],
+};
+function fmtStamp(iso) {
+  const d = new Date(iso); if (isNaN(d)) return '';
+  return d.getDate() + ' ' + MON_GEN[d.getMonth()] + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function relevantChanges() {
+  return state.changes.map((cs) => ({ at: cs.at, items: cs.items.filter((i) => matchesGroup({ group: i.group || '' })) })).filter((cs) => cs.items.length);
+}
+function updateChangesDot() {
+  const seen = store.get('pz-changes-seen') || '';
+  const latest = relevantChanges()[0];
+  $('changesDot').hidden = !(latest && latest.at > seen);
+}
+function renderChanges() {
+  const list = relevantChanges();
+  $('changesInfo').textContent = (state.group ? 'Grupa ' + state.group + ' i zajęcia całego roku. ' : 'Wszystkie grupy. ') +
+    (state.checked ? 'Arkusz sprawdzony ' + fmtStamp(state.checked) + '.' : '');
+  if (!API) { $('changesList').innerHTML = '<p class="hint">Historia zmian działa po podłączeniu serwera.</p>'; return; }
+  $('changesList').innerHTML = list.length ? list.map((cs) => '<section class="changeset"><time>' + fmtStamp(cs.at) + '</time>' +
+    cs.items.map((i) => {
+      const k = KIND[i.kind] || ['Zmiana', 'pz-badge-moved'];
+      return '<div class="change"><span class="pz-badge ' + k[1] + '">' + k[0] + '</span><span>' + esc(i.text.replace(/^[^:]+:\s*/, '')) + '</span></div>';
+    }).join('') + '</section>').join('') : '<p class="hint">Brak zmian w ostatnim czasie.</p>';
+}
+function openChanges() {
+  renderChanges();
+  $('changesDlg').showModal();
+  const latest = state.changes[0];
+  if (latest) store.set('pz-changes-seen', latest.at);
+  updateChangesDot();
+  if (location.hash === '#zmiany') history.replaceState(null, '', location.pathname + location.search);
+}
+$('changesBtn').onclick = openChanges;
+document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
+['changesDlg', 'notifDlg'].forEach((id) => $(id).addEventListener('click', (ev) => { if (ev.target === $(id)) $(id).close(); }));
+
+// ── aplikacja (PWA) i powiadomienia ───────────────────────
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+let swReg = null;
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then((r) => { swReg = r; refreshNotifState(); }).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', (ev) => {
+    if (ev.data && ev.data.type === 'open') { load(false).then(openChanges); }
+  });
+}
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); installEvent = ev; $('installBtn').hidden = false; });
+$('installBtn').onclick = async () => { if (!installEvent) return; installEvent.prompt(); await installEvent.userChoice; installEvent = null; $('installBtn').hidden = true; };
+
+function pushPrefs() {
+  try { return Object.assign({ on: false, mode: 'group', group: state.group || '' }, JSON.parse(store.get('pz-push') || '{}')); } catch (e) { return { on: false, mode: 'group', group: state.group || '' }; }
+}
+function savePrefs(p) { store.set('pz-push', JSON.stringify(p)); $('notifBtn').setAttribute('aria-pressed', String(!!p.on)); }
+function b64uToBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); }
+async function api(path, body) {
+  const r = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Błąd serwera (' + r.status + ')');
+  return j;
+}
+async function currentSub() { const reg = swReg || (await navigator.serviceWorker.ready); return reg.pushManager.getSubscription(); }
+
+async function refreshNotifState() {
+  const p = pushPrefs();
+  if (p.on && pushSupported && Notification.permission === 'granted') {
+    const sub = await currentSub().catch(() => null);
+    if (!sub) { p.on = false; savePrefs(p); }
+  } else if (p.on && pushSupported && Notification.permission !== 'granted') { p.on = false; savePrefs(p); }
+  $('notifBtn').setAttribute('aria-pressed', String(!!p.on));
+}
+
+function groupOptions(sel) {
+  const groups = [...new Set(state.events.map((e) => e.group).filter((g) => /^\d+[a-z]$/.test(g)))].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
+  return '<option value="">— wybierz —</option>' + groups.map((g) => '<option value="' + g + '"' + (g === sel ? ' selected' : '') + '>' + g + '</option>').join('');
+}
+
+function renderNotif(msg) {
+  const p = pushPrefs();
+  let h = '';
+  if (!API) {
+    h = '<p class="hint">Powiadomienia zadziałają po podłączeniu serwera (adres w <b>PLAN_API</b>).</p>';
+  } else if (!pushSupported && isIOS && !standalone) {
+    h = '<p class="hint">Na iPhonie powiadomienia działają w zainstalowanej aplikacji:</p>' +
+      '<p class="hint">1. Otwórz tę stronę w <b>Safari</b>.<br>2. Stuknij <b>Udostępnij</b> → <b>Do ekranu początkowego</b>.<br>3. Uruchom <b>Plan</b> z ekranu głównego i wróć tutaj.</p>' +
+      '<p class="hint">Wymaga iOS 16.4 lub nowszego.</p>';
+  } else if (!pushSupported) {
+    h = '<p class="hint">Ta przeglądarka nie obsługuje powiadomień. Użyj Chrome na Androidzie albo zainstaluj aplikację z Safari na iPhonie.</p>';
+  } else if (Notification.permission === 'denied') {
+    h = '<p class="hint">Powiadomienia są zablokowane. Włącz je w ustawieniach telefonu (Ustawienia → Powiadomienia → Plan) albo w ustawieniach strony w przeglądarce.</p>';
+  } else {
+    h = '<div class="sheet-section"><h3>O czym powiadamiać</h3>' +
+      '<label class="radio"><input type="radio" name="mode" value="group"' + (p.mode !== 'all' ? ' checked' : '') + '><span>Moja grupa<small>Zmiany w zajęciach wybranej grupy, jej całego rocznika i wykładach dla wszystkich.</small></span></label>' +
+      '<div class="row" style="padding-left:var(--space-8)"><label for="pushGroup" class="hint">Grupa</label><select class="pz-select" id="pushGroup">' + groupOptions(p.group || state.group) + '</select></div>' +
+      '<label class="radio"><input type="radio" name="mode" value="all"' + (p.mode === 'all' ? ' checked' : '') + '><span>Wszystkie zmiany<small>Każda zmiana w planie, dla wszystkich grup.</small></span></label></div>' +
+      '<div class="row">' + (p.on
+        ? '<button class="pz-btn pz-btn-primary" id="pushSave">Zapisz</button><button class="pz-btn" id="pushTest">Wyślij test</button><button class="pz-btn" id="pushOff">Wyłącz</button>'
+        : '<button class="pz-btn pz-btn-primary" id="pushOn">Włącz powiadomienia</button>') + '</div>' +
+      '<p class="hint">' + (p.on ? 'Powiadomienia są <b>włączone</b>' + (p.mode === 'all' ? ' dla wszystkich zmian.' : p.group ? ' dla grupy <b>' + esc(p.group) + '</b>.' : '.') : 'Powiadomienia są wyłączone.') +
+      ' Arkusz jest sprawdzany co kilka minut.</p>';
+  }
+  h += '<div class="msg" id="pushMsg" role="status">' + (msg ? esc(msg) : '') + '</div>';
+  $('notifContent').innerHTML = h;
+
+  const readForm = () => {
+    const mode = (document.querySelector('input[name="mode"]:checked') || {}).value || 'group';
+    return { mode, group: ($('pushGroup') || {}).value || '' };
+  };
+  const busy = (t) => { $('pushMsg').textContent = t; };
+  const subscribe = async (form) => {
+    if (form.mode === 'group' && !form.group) throw new Error('Wybierz grupę albo „Wszystkie zmiany”.');
+    const reg = swReg || (await navigator.serviceWorker.ready);
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const { publicKey } = await api('/api/vapid');
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(publicKey) });
+    }
+    await api('/api/subscribe', { subscription: sub.toJSON(), prefs: form });
+    savePrefs({ on: true, mode: form.mode, group: form.group });
+  };
+  if ($('pushOn')) $('pushOn').onclick = async () => {
+    try {
+      const form = readForm();
+      if (form.mode === 'group' && !form.group) return busy('Wybierz grupę albo „Wszystkie zmiany”.');
+      busy('Proszę o zgodę na powiadomienia…');
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') return renderNotif('Bez zgody na powiadomienia nie da się ich włączyć.');
+      busy('Zapisywanie…');
+      await subscribe(form);
+      renderNotif('Gotowe. Dostaniesz powiadomienie, gdy plan się zmieni.');
+    } catch (e) { busy('Nie udało się: ' + e.message); }
+  };
+  if ($('pushSave')) $('pushSave').onclick = async () => {
+    try { busy('Zapisywanie…'); await subscribe(readForm()); renderNotif('Zapisano ustawienia.'); } catch (e) { busy('Nie udało się: ' + e.message); }
+  };
+  if ($('pushTest')) $('pushTest').onclick = async () => {
+    try { busy('Wysyłanie…'); const sub = await currentSub(); if (!sub) throw new Error('brak subskrypcji'); const r = await api('/api/test', { endpoint: sub.endpoint }); busy(r.ok ? 'Wysłano — powiadomienie powinno pojawić się za chwilę.' : 'Usługa push odrzuciła wiadomość (' + r.status + ').'); } catch (e) { busy('Nie udało się: ' + e.message); }
+  };
+  if ($('pushOff')) $('pushOff').onclick = async () => {
+    try {
+      const sub = await currentSub();
+      if (sub) { await api('/api/unsubscribe', { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); }
+      savePrefs(Object.assign(pushPrefs(), { on: false }));
+      renderNotif('Powiadomienia wyłączone.');
+    } catch (e) { busy('Nie udało się: ' + e.message); }
+  };
+}
+$('notifBtn').onclick = () => { renderNotif(); $('notifDlg').showModal(); };
+
+try { const c = store.get('pz-plan'); if (c) apply(JSON.parse(c), true); } catch (e) { shown = false; }
+load(true);
+setInterval(() => { if (!document.querySelector('dialog[open]')) load(false); }, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(false); });
+
+</script>
+</body>
+</html>
