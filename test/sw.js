@@ -1,5 +1,5 @@
 // Plan Zajęć — service worker: praca offline i powiadomienia o zmianach.
-const VERSION = 'test-plan-v2'; // wersja testowa: osobne pliki w pamięci podręcznej
+const VERSION = 'test-plan-v3'; // wersja testowa: osobne pliki w pamięci podręcznej
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

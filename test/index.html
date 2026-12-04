@@ -230,7 +230,7 @@ main { padding: calc(20px + env(safe-area-inset-top)) var(--screen-gutter) calc(
 
 /* ── dolny pasek ── */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; }
-@media (min-width: 600px) {
+@media (min-width: 600px) and (max-width: 959px) {
   .tabbar { left: 50%; right: auto; bottom: 16px; width: 420px; transform: translateX(-50%); border-radius: 22px; padding-bottom: 6px; box-shadow: 0 8px 30px rgba(21,23,26,.12), 0 0 0 1px rgba(21,23,26,.06); }
 }
 
@@ -312,6 +312,78 @@ main { padding: calc(20px + env(safe-area-inset-top)) var(--screen-gutter) calc(
 .sheet-actions { display: flex; gap: 10px; margin-top: 4px; }
 .sheet-actions .pm-btn { flex: 1; min-height: 48px; }
 .pm-day[aria-pressed="true"] .pm-day-num { color: inherit; }
+/* arkusz: przeciąganie i zamykanie */
+body.is-locked { position: fixed; left: 0; right: 0; overflow: hidden; }
+.sheet-dlg .pm-sheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; will-change: transform; outline: none; }
+.sheet-dlg .pm-grabber { padding: 0; margin: -4px auto 0; position: relative; }
+.sheet-dlg .pm-grabber::after { content: ""; position: absolute; inset: -14px -40px; } /* większe pole do złapania */
+.sheet-dlg .pm-sheet.is-closing { transform: translateY(100%) !important; transition: transform .22s cubic-bezier(.4,0,1,1) !important; animation: none; }
+.sheet-dlg::backdrop { transition: opacity .22s; }
+.sheet-dlg.is-closing::backdrop { opacity: 0; }
+.sheet-actions .pm-btn:focus:not(:focus-visible) { outline: none; }
+
+/* ═══ Laptop i komputer (≥ 960 px): boczne menu, szerokie widoki ═══ */
+.brand { display: none; }
+.week-grid { display: none; }
+.col { display: contents; }
+@media (min-width: 960px) {
+  .app { max-width: 1280px; display: grid; grid-template-columns: 216px minmax(0, 1fr); column-gap: 48px; padding: 0 40px; box-sizing: border-box; }
+  main { grid-column: 2; grid-row: 1; padding: 48px 0 80px; min-width: 0; }
+  .tabbar {
+    grid-column: 1; grid-row: 1; position: sticky; top: 0; align-self: start; height: 100vh; box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 2px; padding: 44px 0 24px; background: transparent; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none; border-right: 1px solid var(--line); padding-right: 24px;
+  }
+  .brand { display: block; padding: 0 12px 28px; font-size: 22px; line-height: 26px; font-weight: 750; letter-spacing: -0.03em; }
+  .pm-tab { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 44px; padding: 0 12px; font-size: 15px; line-height: 20px; border-radius: var(--radius-sm); }
+  .pm-tab .pm-ico { width: 22px; height: 22px; }
+  .pm-tab:hover { background: var(--mist); color: var(--ink); }
+  .pm-tab[aria-current="page"] { background: var(--ink); color: var(--on-ink); }
+  .pm-tab-count { position: static; margin-left: auto; }
+
+  .scr-head { padding-top: 0; }
+  .pm-display { font-size: 56px; line-height: 56px; letter-spacing: -0.04em; }
+  .screen { gap: 28px; }
+
+  /* Dziś: dwie kolumny */
+  #dzisBody.is-split { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 48px; align-items: start; }
+  #dzisBody.is-split .col { display: flex; flex-direction: column; gap: 22px; }
+  #dzisBody.is-split .col-aside { position: sticky; top: 48px; }
+  .pm-now-time { font-size: 48px; line-height: 48px; }
+
+  /* Tydzień: siatka dni zamiast paska */
+  #days, #dayList { display: none; }
+  #groups { margin: 0; padding: 0; flex-wrap: wrap; overflow: visible; }
+  .week-grid { display: grid; gap: 12px; align-items: start; }
+  /* Zmiany i Ty: czytelna szerokość */
+  #v-zmiany, #v-ty { max-width: 720px; }
+  .group-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+  .pm-row:hover .pm-row-title, .wg-card:hover .wg-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .pm-row.is-cancelled:hover .pm-row-title { text-decoration: line-through; }
+}
+.wg-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wg-head { display: flex; align-items: baseline; gap: 8px; padding: 0 2px 10px; border-bottom: 2px solid var(--ink); margin-bottom: 4px; }
+.wg-head .pm-day-name { font-size: 12px; }
+.wg-num { font-size: 28px; line-height: 32px; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.wg-col.is-today .wg-num { background: var(--lime); border-radius: 6px; padding: 0 6px; }
+.wg-col.is-empty .wg-head { border-bottom-color: var(--line); }
+.wg-col.is-empty .wg-num { color: var(--ink-muted); font-weight: 500; }
+.wg-empty { padding: 8px 2px; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.wg-card {
+  font: inherit; text-align: left; cursor: pointer; width: 100%; display: flex; flex-direction: column; gap: 4px;
+  padding: 12px 12px 14px; border-radius: var(--radius-md); border: 0; background: var(--mist); color: var(--ink);
+  border-left: 3px solid var(--t, var(--line-strong));
+}
+.wg-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wg-time { font-size: 13px; line-height: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.wg-title { font-size: 14px; line-height: 19px; font-weight: 650; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.wg-meta { font-size: 12px; line-height: 16px; color: var(--ink-muted); overflow-wrap: anywhere; }
+.wg-card .pm-type { font-size: 10px; }
+.wg-card.is-cancelled { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.wg-card.is-cancelled .wg-title { text-decoration: line-through; color: var(--ink-muted); }
+.wg-card.is-past { opacity: .55; }
+.desk-only { display: none; }
+@media (min-width: 960px) { .desk-only { display: inline-flex; } }
 
 </style>
 </head>
@@ -339,6 +411,7 @@ main { padding: calc(20px + env(safe-area-inset-top)) var(--screen-gutter) calc(
           <h1 class="pm-display" id="h-tydzien">Tydzień</h1>
         </div>
         <div class="week-nav">
+          <button class="pm-btn pm-btn-quiet desk-only" id="weekToday">Dziś</button>
           <button class="pm-btn pm-btn-icon" id="prev" aria-label="Poprzedni tydzień"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
           <button class="pm-btn pm-btn-icon" id="next" aria-label="Następny tydzień"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
@@ -346,6 +419,7 @@ main { padding: calc(20px + env(safe-area-inset-top)) var(--screen-gutter) calc(
       <div class="pm-chips" id="groups" role="group" aria-label="Grupa"></div>
       <div class="pm-days" id="days" role="group" aria-label="Dzień tygodnia"></div>
       <div id="dayList" class="scr-body"></div>
+      <div id="weekGrid" class="week-grid"></div>
     </section>
 
     <!-- ZMIANY -->
@@ -385,6 +459,7 @@ main { padding: calc(20px + env(safe-area-inset-top)) var(--screen-gutter) calc(
   </main>
 
   <nav class="pm-tabbar tabbar" aria-label="Nawigacja">
+    <div class="brand" aria-hidden="true">Plan zajęć</div>
     <a class="pm-tab" href="#dzis" data-tab="dzis"><svg class="pm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Dziś</a>
     <a class="pm-tab" href="#tydzien" data-tab="tydzien"><svg class="pm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Tydzień</a>
     <a class="pm-tab" href="#zmiany" data-tab="zmiany"><svg class="pm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Zmiany<span class="pm-tab-count" id="changesCount" hidden></span></a>
@@ -393,7 +468,7 @@ main { padding: calc(20px + env(safe-area-inset-top)) var(--screen-gutter) calc(
 </div>
 
 <dialog class="sheet-dlg" id="detail" aria-labelledby="detailTitle">
-  <div class="pm-sheet">
+  <div class="pm-sheet" tabindex="-1">
     <span class="pm-grabber" aria-hidden="true"></span>
     <div id="detailBody" class="sheet-body"></div>
     <div class="sheet-actions" id="detailActions"></div>
@@ -600,9 +675,11 @@ function renderToday() {
   if (nextDay) {
     list += '<p class="pm-eyebrow day-label">' + esc(dayDiff(nextDay.date) === 1 ? 'Jutro · ' + dayName(nextDay.date) : dayName(nextDay.date)) + '</p><ul class="pm-list">' + eventsOn(nextDay.date).map((e) => rowHtml(e)).join('') + '</ul>';
   }
-  if (list) h += '<section><div class="sec-head"><h2>' + (todayAll.length ? 'Plan' : 'Następne zajęcia') + '</h2><a href="#tydzien">Tydzień</a></div>' + list + '</section>';
-  else if (!card) h += '<div class="state"><strong>Brak nadchodzących zajęć</strong>W planie nie ma już zajęć' + (state.group ? ' dla grupy ' + esc(state.group) : '') + '.</div>';
-  $('dzisBody').innerHTML = h;
+  let side = '';
+  if (list) side = '<section><div class="sec-head"><h2>' + (todayAll.length ? 'Plan' : 'Następne zajęcia') + '</h2><a href="#tydzien">Tydzień</a></div>' + list + '</section>';
+  else if (!card) side = '<div class="state"><strong>Brak nadchodzących zajęć</strong>W planie nie ma już zajęć' + (state.group ? ' dla grupy ' + esc(state.group) : '') + '.</div>';
+  $('dzisBody').className = 'scr-body' + (h && side ? ' is-split' : '');
+  $('dzisBody').innerHTML = (h ? '<div class="col col-aside">' + h + '</div>' : '') + (side ? '<div class="col col-main">' + side + '</div>' : '');
 }
 
 // ── TYDZIEŃ ───────────────────────────────────────────────
@@ -646,14 +723,26 @@ function renderWeek() {
     const prevEv = all.filter((e) => e.date < mon).sort((a, b) => b.date - a.date)[0];
     const target = nextEv || prevEv;
     h = '<div class="week-empty"><p class="hint"><b>Brak zajęć w tym tygodniu</b>' + (state.group ? ' dla grupy ' + esc(state.group) : '') + '.</p>' +
-      (target ? '<button class="pm-btn pm-btn-secondary" id="jump" data-d="' + dkey(target.date) + '">' + (nextEv ? 'Następne zajęcia: ' : 'Poprzednie zajęcia: ') + target.date.getDate() + ' ' + MON_GEN[target.date.getMonth()] + '</button>' : '') + '</div>';
+      (target ? '<button class="pm-btn pm-btn-secondary jump-btn" data-d="' + dkey(target.date) + '">' + (nextEv ? 'Następne zajęcia: ' : 'Poprzednie zajęcia: ') + target.date.getDate() + ' ' + MON_GEN[target.date.getMonth()] + '</button>' : '') + '</div>';
   } else {
     h = '<section><div class="sec-head"><h2>' + esc(dayHeading(state.day)) + '</h2>' + (!isToday ? '<button id="goToday">Dziś</button>' : '') + '</div>' +
       (sel.length ? '<ul class="pm-list">' + sel.map((e) => rowHtml(e, isToday ? { past: e.end <= nm, now: e.start <= nm && e.end > nm && !e.cancelled } : {})).join('') + '</ul>'
         : '<div class="empty-day">Brak zajęć' + (state.group ? ' dla grupy ' + esc(state.group) : '') + '.</div>') + '</section>';
   }
   $('dayList').innerHTML = h;
-  if ($('jump')) $('jump').onclick = () => { const [y, m, d] = $('jump').dataset.d.split('-').map(Number); const t = new Date(y, m - 1, d); state.weekStart = mondayOf(t); state.day = t; renderWeek(); };
+  // siatka tygodnia (laptop / komputer)
+  const hasWeekend = per[5].length || per[6].length;
+  const n = hasWeekend ? 7 : 5;
+  $('weekGrid').style.gridTemplateColumns = 'repeat(' + n + ', minmax(0, 1fr))';
+  $('weekGrid').innerHTML = !per.some((l) => l.length) ? '<div style="grid-column: 1 / -1">' + h + '</div>' : days.slice(0, n).map((d, i) => {
+    const evs = per[i], today = dkey(d) === todayKey;
+    return '<section class="wg-col' + (today ? ' is-today' : '') + (evs.length ? '' : ' is-empty') + '" aria-label="' + esc(dayName(d)) + '"><div class="wg-head"><span class="wg-num">' + d.getDate() + '</span><span class="pm-day-name">' + DAY_LONG[d.getDay()] + '</span></div>' +
+      (evs.length ? evs.map((e) => '<button class="wg-card t-' + e.type + (e.cancelled ? ' is-cancelled' : '') + (today && e.end <= nm ? ' is-past' : '') + '" data-id="' + e.id + '">' +
+        '<span class="wg-time">' + hm(e.start) + '–' + hm(e.end) + '</span><span class="pm-type t-' + e.type + '">' + TYPES[e.type] + '</span>' +
+        '<span class="wg-title">' + esc(e.subject) + '</span><span class="wg-meta">' + esc(meta(e)) + '</span>' + (badges(e) ? '<span class="pm-row-badges">' + badges(e) + '</span>' : '') + '</button>').join('')
+        : '<div class="wg-empty">Brak zajęć</div>') + '</section>';
+  }).join('');
+  document.querySelectorAll('#v-tydzien .jump-btn').forEach((b) => (b.onclick = () => { const [y, m, d] = b.dataset.d.split('-').map(Number); const t = new Date(y, m - 1, d); state.weekStart = mondayOf(t); state.day = t; renderWeek(); }));
   if ($('goToday')) $('goToday').onclick = () => { state.weekStart = mondayOf(new Date()); state.day = startOfDay(new Date()); renderWeek(); };
 }
 
@@ -751,6 +840,7 @@ $('groupGrid').onclick = (ev) => { const b = ev.target.closest('.pm-chip'); if (
 $('days').onclick = (ev) => { const b = ev.target.closest('.pm-day'); if (!b) return; state.day = addDays(state.weekStart, +b.dataset.i); renderWeek(); };
 $('prev').onclick = () => { state.weekStart = addDays(state.weekStart, -7); state.day = null; renderWeek(); };
 $('next').onclick = () => { state.weekStart = addDays(state.weekStart, 7); state.day = null; renderWeek(); };
+$('weekToday').onclick = () => { state.weekStart = mondayOf(new Date()); state.day = startOfDay(new Date()); renderWeek(); };
 document.addEventListener('keydown', (ev) => {
   if (state.tab !== 'tydzien' || document.querySelector('dialog[open]') || ev.altKey || ev.ctrlKey || ev.metaKey) return;
   if (ev.key === 'ArrowLeft') $('prev').click();
@@ -785,21 +875,86 @@ function openDetail(id) {
     (b ? '<div class="pm-row-badges">' + b + '</div>' : '') + '</div>' +
     '<dl class="pm-facts">' + rows.map((r) => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
     (e.note ? '<div class="pm-note' + (e.cancelled ? ' is-cancelled' : e.moved ? ' is-moved' : '') + '">' + esc(e.note) + '</div>' : '');
-  const mapQ = !e.online && (e.place.map || e.place.full);
-  $('detailActions').innerHTML = (mapQ ? '<a class="pm-btn pm-btn-secondary" href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(mapQ + ', Poznań') + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Mapa</a>' : '') +
-    '<button class="pm-btn" id="detailClose">Gotowe</button>';
-  $('detailClose').onclick = () => $('detail').close();
-  const dlg = $('detail');
-  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  $('detailActions').innerHTML = '<button class="pm-btn" id="detailClose">Gotowe</button>';
+  $('detailClose').onclick = closeSheet;
+  openSheet();
 }
 $('main').addEventListener('click', (ev) => { const b = ev.target.closest('[data-id]'); if (b) openDetail(+b.dataset.id); });
-$('detail').addEventListener('click', (ev) => { if (ev.target === $('detail')) $('detail').close(); });
-// przeciągnięcie arkusza w dół zamyka go
+
+// ── arkusz: blokada przewijania strony pod spodem, zamykanie z animacją, przeciąganie w dół ──
+const sheetDlg = $('detail'), sheetEl = sheetDlg.querySelector('.pm-sheet');
+let lockY = 0;
+function lockPage() {
+  lockY = window.scrollY;
+  document.body.style.top = -lockY + 'px';
+  document.body.classList.add('is-locked');
+}
+function unlockPage() {
+  document.body.classList.remove('is-locked');
+  document.body.style.top = '';
+  window.scrollTo(0, lockY);
+}
+function openSheet() {
+  sheetEl.classList.remove('is-closing');
+  sheetEl.style.transform = ''; sheetEl.style.transition = '';
+  sheetEl.scrollTop = 0;
+  lockPage();
+  if (sheetDlg.showModal) sheetDlg.showModal(); else sheetDlg.setAttribute('open', '');
+  sheetEl.focus({ preventScroll: true });
+}
+function closeSheet() {
+  if (!sheetDlg.open || sheetEl.classList.contains('is-closing')) return;
+  sheetEl.style.transition = '';
+  sheetEl.classList.add('is-closing'); // animacja w dół, potem zamknięcie
+  sheetDlg.classList.add('is-closing');
+  setTimeout(() => sheetDlg.close(), 230);
+}
+sheetDlg.addEventListener('close', () => {
+  sheetEl.classList.remove('is-closing'); sheetDlg.classList.remove('is-closing');
+  sheetEl.style.transform = ''; sheetEl.style.transition = '';
+  unlockPage();
+});
+sheetDlg.addEventListener('cancel', (ev) => { ev.preventDefault(); closeSheet(); }); // klawisz Esc
+sheetDlg.addEventListener('click', (ev) => { if (ev.target === sheetDlg) closeSheet(); }); // stuknięcie w tło
+// tło pod arkuszem nie przewija się
+sheetDlg.addEventListener('touchmove', (ev) => { if (!sheetEl.contains(ev.target)) ev.preventDefault(); }, { passive: false });
 (() => {
-  let y0 = null;
-  const dlg = $('detail');
-  dlg.addEventListener('touchstart', (e) => { const s = dlg.querySelector('.pm-sheet'); y0 = s.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
-  dlg.addEventListener('touchend', (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) dlg.close(); y0 = null; });
+  let y0 = 0, t0 = 0, dy = 0, dragging = false, tracking = false;
+  sheetEl.addEventListener('touchstart', (e) => {
+    tracking = true; dragging = false; dy = 0;
+    y0 = e.touches[0].clientY; t0 = Date.now();
+  }, { passive: true });
+  sheetEl.addEventListener('touchmove', (e) => {
+    if (!tracking) return;
+    const d = e.touches[0].clientY - y0;
+    // przeciąganie zaczyna się, gdy treść arkusza jest na samej górze i palec idzie w dół
+    if (!dragging) {
+      if (d > 4 && sheetEl.scrollTop <= 0) { dragging = true; y0 = e.touches[0].clientY; sheetEl.style.transition = 'none'; }
+      else if (sheetEl.scrollHeight <= sheetEl.clientHeight) { e.preventDefault(); return; } // krótka treść: nic do przewijania
+      else return;
+    }
+    e.preventDefault();
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    sheetEl.style.transform = 'translateY(' + dy + 'px)';
+  }, { passive: false });
+  const end = () => {
+    if (!tracking) return;
+    tracking = false;
+    if (!dragging) return;
+    dragging = false;
+    const speed = dy / Math.max(1, Date.now() - t0); // px/ms
+    if (dy > 110 || (dy > 30 && speed > 0.6)) {
+      sheetEl.style.transition = 'transform .22s cubic-bezier(.4,0,1,1)';
+      sheetEl.style.transform = 'translateY(100%)';
+      sheetDlg.classList.add('is-closing');
+      setTimeout(() => sheetDlg.close(), 220);
+    } else {
+      sheetEl.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)';
+      sheetEl.style.transform = '';
+    }
+  };
+  sheetEl.addEventListener('touchend', end);
+  sheetEl.addEventListener('touchcancel', end);
 })();
 
 // ── dane ──────────────────────────────────────────────────
